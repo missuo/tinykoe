@@ -98,6 +98,30 @@ let removalCases: [(String, String)] = [
     ("", ""), (" ", " "), ("中 ", "中 "), (" A", " A"),
 ]
 
+/// Input and expected output of `removeBetweenCJK`. Every case must also be
+/// idempotent.
+let betweenCJKCases: [(String, String)] = [
+    ("今天 天气 很好", "今天天气很好"),
+    ("我 觉 得", "我觉得"),
+    ("今天  天气", "今天天气"),
+    ("今天\u{00A0}天气\u{2009}很好", "今天天气很好"),
+    ("今日は 天気が いい", "今日は天気がいい"),
+    ("𠀀 中", "𠀀中"),
+    ("葛\u{E0100} 城", "葛\u{E0100}城"),
+    // spaces next to anything else stay
+    ("在 GitHub 上 看看", "在 GitHub 上看看"),
+    ("第 3 章", "第 3 章"),
+    ("Hello world", "Hello world"),
+    ("你好， 世界", "你好， 世界"),
+    ("한국어 문장", "한국어 문장"),
+    ("今天\n天气", "今天\n天气"),
+    ("今天 \n 天气", "今天 \n 天气"),
+    ("今天\t天气", "今天\t天气"),
+    ("今天\u{3000}天气", "今天\u{3000}天气"),
+    // trivial
+    ("", ""), (" ", " "), (" 中 ", " 中 "), ("今天天气很好", "今天天气很好"),
+]
+
 @Suite struct CJKSpacingTests {
     @Test(arguments: spacingCases)
     func spacing(input: String, expected: String) {
@@ -111,6 +135,13 @@ let removalCases: [(String, String)] = [
         let once = CJKSpacing.remove(input)
         #expect(once == expected)
         #expect(CJKSpacing.remove(once) == once, "not idempotent")
+    }
+
+    @Test(arguments: betweenCJKCases)
+    func removalBetweenCJK(input: String, expected: String) {
+        let once = CJKSpacing.removeBetweenCJK(input)
+        #expect(once == expected)
+        #expect(CJKSpacing.removeBetweenCJK(once) == once, "not idempotent")
     }
 
     @Test(arguments: spacingCases)

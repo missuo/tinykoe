@@ -347,7 +347,8 @@ final class SessionController {
 
     /// Output formatting applied to every engine's text.
     private static func format(_ text: String) -> String {
-        Settings.shared.spaceBetweenCJKAndLatin ? CJKSpacing.apply(text) : CJKSpacing.remove(text)
+        let text = CJKSpacing.removeBetweenCJK(text)
+        return Settings.shared.spaceBetweenCJKAndLatin ? CJKSpacing.apply(text) : CJKSpacing.remove(text)
     }
 
     private func makeProvider(settings: Settings) -> ASRProvider {

@@ -148,6 +148,7 @@ Before pasting, every engine's text goes through `CJKSpacing` (`Space between Ch
 - `+ # %` end an English token only right after a letter or digit: `C++语言` → `C++ 语言`, `100%的` → `100% 的`, but `#话题#很好` is untouched.
 - Combining marks and variation selectors belong to the character before them (`Cafe\u0301很好` → `Cafe\u0301 很好`). Full-width letters and digits are left alone.
 - With the setting off, `CJKSpacing.remove` deletes spaces at exactly these boundaries, because the models also write them on their own; passing the text through unchanged would leave them in. Spaces inside English text or next to punctuation, tabs, line breaks and the ideographic space are kept.
+- Whatever the setting, `CJKSpacing.removeBetweenCJK` first deletes spaces between two CJK characters (`今天 天气` → `今天天气`). Doubao ASR sometimes returns them, and its API reference lists no option to prevent it.
 
 1. Back up the entire clipboard.
 2. Write the transcript marked with `org.nspasteboard.TransientType` so clipboard managers ignore it.

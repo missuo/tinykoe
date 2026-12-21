@@ -39,6 +39,25 @@ public enum CJKSpacing {
     /// Spaces inside English text or next to punctuation, tabs, line breaks
     /// and the ideographic space are kept.
     public static func remove(_ text: String) -> String {
+        removeSpaces(in: text, where: isBoundary)
+    }
+
+    /// Removes spaces between two CJK characters, e.g. `今天 天气` →
+    /// `今天天气`. Chinese and Japanese do not separate words with spaces, but
+    /// recognition engines sometimes return them.
+    public static func removeBetweenCJK(_ text: String) -> String {
+        removeSpaces(in: text) { i, next, s in
+            guard isCJK(next), let prev = baseIndex(before: i, in: s) else { return false }
+            return isCJK(s[prev])
+        }
+    }
+
+    /// Removes each run of spaces for which `shouldRemove` holds. It gets the
+    /// index where the run starts and the character after the run.
+    private static func removeSpaces(
+        in text: String,
+        where shouldRemove: (Int, Unicode.Scalar, [Unicode.Scalar]) -> Bool
+    ) -> String {
         let s = Array(text.unicodeScalars)
         guard s.count > 2, s.contains(where: isCJK) else { return text }
 
@@ -53,7 +72,7 @@ public enum CJKSpacing {
             }
             var end = i
             while end < s.count, isSpace(s[end]) { end += 1 }
-            if end == s.count || !isBoundary(before: i, next: s[end], in: s) {
+            if end == s.count || !shouldRemove(i, s[end], s) {
                 out.append(contentsOf: s[i..<end])
             }
             i = end

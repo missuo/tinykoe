@@ -100,7 +100,7 @@ Nothing is read from a focused password field, ever.
 
 ## Output: paste and restore
 
-Before pasting, TinyKoe puts a space where Chinese or Japanese text meets English words or numbers (`在GitHub上` → `在 GitHub 上`), whichever engine you use. It never adds a second space, never pads punctuation, and can be turned off with **Space between Chinese and English** in **Settings → General**. When it is off, TinyKoe removes the spaces the engine itself wrote there (`在 GitHub 上` → `在GitHub上`).
+Before pasting, TinyKoe puts a space where Chinese or Japanese text meets English words or numbers (`在GitHub上` → `在 GitHub 上`), whichever engine you use. It never adds a second space, never pads punctuation, and can be turned off with **Space between Chinese and English** in **Settings → General**. When it is off, TinyKoe removes the spaces the engine itself wrote there (`在 GitHub 上` → `在GitHub上`). Stray spaces between Chinese or Japanese characters (`今天 天气` → `今天天气`) are always removed.
 
 1. TinyKoe saves your current clipboard.
 2. It puts the transcript on the clipboard, marked as transient so clipboard managers skip it, and presses ⌘V for you.
