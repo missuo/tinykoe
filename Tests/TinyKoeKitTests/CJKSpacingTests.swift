@@ -68,11 +68,53 @@ let spacingCases: [(String, String)] = [
     ("", ""), ("中", "中"), ("A", "A"), ("Hello world", "Hello world"), ("纯中文没有英文。", "纯中文没有英文。"),
 ]
 
+/// Input and expected output of `remove`. Every case must also be idempotent.
+let removalCases: [(String, String)] = [
+    ("在 GitHub 上开了 PR", "在GitHub上开了PR"),
+    ("在 GitHub上", "在GitHub上"),
+    ("2026 年 12 月 19 日", "2026年12月19日"),
+    ("中  English  中", "中English中"),
+    ("中\u{00A0}A\u{202F}中\u{2009}1", "中A中1"),
+    ("これは Test です", "これはTestです"),
+    // token suffixes and combining marks
+    ("C++ 语言和 C# 开发", "C++语言和C#开发"),
+    ("增长了 15% 的用户", "增长了15%的用户"),
+    ("Cafe\u{301} 很好", "Cafe\u{301}很好"),
+    // spaces inside English text stay
+    ("我用 Visual Studio Code 写代码", "我用Visual Studio Code写代码"),
+    ("iPhone 16 发布了", "iPhone 16发布了"),
+    ("Hello world", "Hello world"),
+    // other spaces and separators stay
+    ("你好 世界", "你好 世界"),
+    ("你好， GitHub", "你好， GitHub"),
+    ("#话题# 很好", "#话题# 很好"),
+    ("한국어 English 中", "한국어 English中"),
+    ("中\tA", "中\tA"),
+    ("中\nA", "中\nA"),
+    ("中 \nA", "中 \nA"),
+    ("中\u{3000}A", "中\u{3000}A"),
+    (" 中A ", " 中A "),
+    // trivial
+    ("", ""), (" ", " "), ("中 ", "中 "), (" A", " A"),
+]
+
 @Suite struct CJKSpacingTests {
     @Test(arguments: spacingCases)
     func spacing(input: String, expected: String) {
         let once = CJKSpacing.apply(input)
         #expect(once == expected)
         #expect(CJKSpacing.apply(once) == once, "not idempotent")
+    }
+
+    @Test(arguments: removalCases)
+    func removal(input: String, expected: String) {
+        let once = CJKSpacing.remove(input)
+        #expect(once == expected)
+        #expect(CJKSpacing.remove(once) == once, "not idempotent")
+    }
+
+    @Test(arguments: spacingCases)
+    func removalUndoesSpacing(input: String, expected: String) {
+        #expect(CJKSpacing.remove(expected) == CJKSpacing.remove(input))
     }
 }

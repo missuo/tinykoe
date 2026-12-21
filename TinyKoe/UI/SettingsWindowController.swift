@@ -366,7 +366,7 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate, N
             HairlineView(),
             makeSettingRow(title: "Press Return after paste", subtitle: "Automatically submit after inserting text", control: pressReturnSwitch),
             HairlineView(),
-            makeSettingRow(title: "Space between Chinese and English", subtitle: "Adds a space where CJK text meets English words or numbers", control: cjkSpacingSwitch),
+            makeSettingRow(title: "Space between Chinese and English", subtitle: "Adds a space next to English words and numbers; removes it when off", control: cjkSpacingSwitch),
             HairlineView(),
             makeSettingRow(title: "Launch at login", subtitle: "Start TinyKoe automatically when you log in", control: launchAtLoginSwitch),
         ]), in: behaviorCard)

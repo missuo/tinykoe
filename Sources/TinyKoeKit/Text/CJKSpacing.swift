@@ -1,7 +1,8 @@
 import Foundation
 
 /// Puts a space between CJK characters and Latin letters or digits that touch,
-/// e.g. `在GitHub上` → `在 GitHub 上`, `第3章` → `第 3 章`.
+/// e.g. `在GitHub上` → `在 GitHub 上`, `第3章` → `第 3 章`; `remove` does the
+/// opposite at the same boundaries.
 ///
 /// Deliberately conservative:
 /// - A space is only ever inserted between two characters that touch, so text
@@ -24,19 +25,56 @@ public enum CJKSpacing {
         out.append(s[0])
         for i in 1..<s.count {
             let c = s[i]
-            if !isMark(c) {
-                let prev = baseIndex(before: i, in: s)
-                if let prev {
-                    if isCJK(s[prev]) && isWestern(c) {
-                        out.append(" ")
-                    } else if isCJK(c) && endsWesternToken(at: prev, in: s) {
-                        out.append(" ")
-                    }
-                }
+            if isBoundary(before: i, next: c, in: s) {
+                out.append(" ")
             }
             out.append(c)
         }
         return String(out)
+    }
+
+    /// Removes the spaces that `apply` would have inserted, e.g.
+    /// `在 GitHub 上` → `在GitHub上`. Recognition models write such spaces on
+    /// their own, so skipping `apply` is not enough to get text without them.
+    /// Spaces inside English text or next to punctuation, tabs, line breaks
+    /// and the ideographic space are kept.
+    public static func remove(_ text: String) -> String {
+        let s = Array(text.unicodeScalars)
+        guard s.count > 2, s.contains(where: isCJK) else { return text }
+
+        var out = String.UnicodeScalarView()
+        out.reserveCapacity(s.count)
+        var i = 0
+        while i < s.count {
+            guard isSpace(s[i]) else {
+                out.append(s[i])
+                i += 1
+                continue
+            }
+            var end = i
+            while end < s.count, isSpace(s[end]) { end += 1 }
+            if end == s.count || !isBoundary(before: i, next: s[end], in: s) {
+                out.append(contentsOf: s[i..<end])
+            }
+            i = end
+        }
+        return String(out)
+    }
+
+    /// Whether the text ending just before `i` and the character `next` are
+    /// CJK on one side and Western on the other.
+    private static func isBoundary(before i: Int, next: Unicode.Scalar, in s: [Unicode.Scalar]) -> Bool {
+        guard !isMark(next), let prev = baseIndex(before: i, in: s) else { return false }
+        return (isCJK(s[prev]) && isWestern(next))
+            || (isCJK(next) && endsWesternToken(at: prev, in: s))
+    }
+
+    /// Plain, no-break, thin and narrow no-break spaces.
+    private static func isSpace(_ c: Unicode.Scalar) -> Bool {
+        switch c.value {
+        case 0x20, 0xA0, 0x2009, 0x202F: return true
+        default: return false
+        }
     }
 
     /// The nearest index before `i` that is not a combining mark or variation

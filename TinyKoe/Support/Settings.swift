@@ -220,8 +220,8 @@ final class Settings {
         set { defaults.set(newValue, forKey: Key.pressReturn); changed() }
     }
 
-    /// Insert a space where CJK text meets Latin letters or digits
-    /// (see `CJKSpacing`).
+    /// Insert a space where CJK text meets Latin letters or digits; when off,
+    /// remove any the engine wrote (see `CJKSpacing`).
     var spaceBetweenCJKAndLatin: Bool {
         get { defaults.bool(forKey: Key.cjkSpacing) }
         set { defaults.set(newValue, forKey: Key.cjkSpacing); changed() }
