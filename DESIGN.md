@@ -190,10 +190,11 @@ Misfire ──── recording phase only: silently discard
   - While recording: a level waveform in the middle, live text that grows upward (fading out at the top when long, showing only the tail), plus cancel and done buttons.
   - Status pill: Finishing… / ✓ Pasted / Copied / partial result (orange) / error (red). If nothing has been recognized yet at release (always the case with `gpt-transcribe`, which has no live text), the HUD shrinks to a pulsing `Transcribing…` pill instead of opening an empty text area.
 - **Microphone**: the system default input unless the user picks a device. The choice is stored as the Core Audio device UID plus its name (`microphoneUID`, `microphoneName`). At recording start the UID is looked up among connected devices and set on the engine's input unit (`kAudioOutputUnitProperty_CurrentDevice`) before its format is read. A picked device that is not connected stays listed as `<name> (not connected)` while the system default records. If setting the device fails anyway (unplugged a moment ago), that engine is left silent by the failed call, so a fresh `AVAudioEngine` records from the default instead. Hidden devices (apps' private aggregates) are not listed. Device list changes are observed with Core Audio property listeners.
+- **Welcome window**: a small window below the menu bar icon, shown on first launch and at every launch while Microphone or Accessibility is missing. A menu bar app otherwise shows nothing when it opens, which looks like it failed to start. It says TinyKoe lives in the menu bar, shows the shortcut and trigger mode as a key, and has Grant / Open Settings buttons for the two permissions, re-read every second while it is open. People who have already dictated (usage stats are not empty) skip it after updating, unless a permission is missing.
 - **Settings window**: four tabs; changes apply immediately. The API key is written to the Keychain 0.6 s after typing stops or when the field loses focus, not on every keystroke. Doubao ASR, OpenAI and Gemini share the key field, but each engine has its own key; an edit is always saved to the engine whose key the field was showing, even if the engine is switched from the menu bar meanwhile.
   - No input is focused when the window opens or a tab is switched; clicking empty space ends editing.
   - The app has a hidden main menu (Edit / Window) so ⌘C ⌘V ⌘A ⌘Z and ⌘W work in text fields.
-  - **General**: Shortcut, Trigger Mode, Microphone; Sound effects, Mute audio while recording, Press Return after paste, Launch at login; permission status (Microphone / Accessibility / Screen Recording), refreshed when the app becomes active again
+  - **General**: Shortcut, Trigger Mode, Microphone; Sound effects, Mute audio while recording, Press Return after paste, Launch at login; permission status (Microphone / Accessibility / Screen Recording), re-read every second while the window is open
   - **Provider**: Engine; API Key (with show/hide and Test); Model (OpenAI and Gemini); Send window context (Doubao ASR and OpenAI), Include screenshot (Doubao ASR only), Hotwords
   - **Usage**: overview numbers + heatmap
   - **About**: version, check for updates, GitHub
@@ -228,7 +229,8 @@ TinyKoe/
 ├─ Output/     Paster.swift
 ├─ Usage/      UsageStore.swift
 ├─ UI/         StatusItemController.swift, HeatmapView.swift, HUDPanel.swift,
-│              SettingsWindowController.swift, ShortcutField.swift,
+│              SettingsWindowController.swift, WelcomeWindowController.swift,
+│              ShortcutField.swift,
 │              MicrophoneMenu.swift, ReleaseNotesRenderer.swift
 └─ Support/    Settings.swift, Keychain.swift, Permissions.swift, Log.swift,
                Updater.swift, TokenEstimate.swift

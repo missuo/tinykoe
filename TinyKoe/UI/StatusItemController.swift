@@ -112,6 +112,12 @@ final class StatusItemController: NSObject, NSMenuDelegate {
         menu.addItem(quitItem)
     }
 
+    /// The menu bar icon's frame on screen, if it is placed.
+    var iconFrame: NSRect? {
+        guard let button = statusItem.button, let window = button.window else { return nil }
+        return window.convertToScreen(button.convert(button.bounds, to: nil))
+    }
+
     func updateState(_ state: SessionController.State) {
         currentState = state
         guard let button = statusItem.button else { return }

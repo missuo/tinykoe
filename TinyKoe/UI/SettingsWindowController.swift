@@ -5,7 +5,7 @@ import TinyKoeKit
 /// Native macOS Settings window crafted with pure white canvas, whisper-thin
 /// hairline cards, centered icon-over-label tab bar, and generous whitespace.
 final class SettingsWindowController: NSWindowController, NSTextFieldDelegate, NSTextViewDelegate, NSWindowDelegate {
-    private static let accentBlue = NSColor(red: 0.16, green: 0.42, blue: 0.95, alpha: 1.0)
+    static let accentBlue = NSColor(red: 0.16, green: 0.42, blue: 0.95, alpha: 1.0)
     private static let windowWidth: CGFloat = 780
     private static let windowHeight: CGFloat = 580
 
@@ -15,19 +15,19 @@ final class SettingsWindowController: NSWindowController, NSTextFieldDelegate, N
             : .white
     }
 
-    private static let titleColor = NSColor(name: nil) { appearance in
+    static let titleColor = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(white: 0.95, alpha: 1.0)
             : NSColor(white: 0.11, alpha: 1.0)
     }
 
-    private static let sectionHeaderColor = NSColor(name: nil) { appearance in
+    static let sectionHeaderColor = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(white: 0.62, alpha: 1.0)
             : NSColor(white: 0.43, alpha: 1.0)
     }
 
-    private static let subtitleColor = NSColor(name: nil) { appearance in
+    static let subtitleColor = NSColor(name: nil) { appearance in
         appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
             ? NSColor(white: 0.58, alpha: 1.0)
             : NSColor(white: 0.50, alpha: 1.0)
@@ -1506,7 +1506,7 @@ private final class FlippedDocumentView: NSView {
     override var isFlipped: Bool { true }
 }
 
-private final class CanvasBackgroundView: NSView {
+final class CanvasBackgroundView: NSView {
     /// Clicking empty space ends text editing, like System Settings.
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(nil)
@@ -1520,7 +1520,7 @@ private final class CanvasBackgroundView: NSView {
     }
 }
 
-private final class CardView: NSView {
+final class CardView: NSView {
     override func mouseDown(with event: NSEvent) {
         window?.makeFirstResponder(nil)
     }
@@ -1577,7 +1577,7 @@ private final class InputBoxView: NSView {
     }
 }
 
-private final class HairlineView: NSView {
+final class HairlineView: NSView {
     init() {
         super.init(frame: .zero)
         translatesAutoresizingMaskIntoConstraints = false

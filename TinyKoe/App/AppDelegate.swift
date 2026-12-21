@@ -6,6 +6,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var hotkeyMonitor: HotkeyMonitor!
     private var sessionController: SessionController!
     private var settingsWindowController: SettingsWindowController?
+    private var welcomeWindowController: WelcomeWindowController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         NSApp.setActivationPolicy(.accessory)
@@ -49,6 +50,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             object: nil
         )
 
+        if WelcomeWindowController.shouldShow {
+            // The welcome window sits below the menu bar icon, which is not
+            // placed in the menu bar yet at this point.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in self?.showWelcome() }
+        }
+
         Log.app.info("tinykoe launched")
     }
 
@@ -64,6 +71,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let mode = Settings.shared.triggerMode
         guard shortcut != hotkeyMonitor.currentShortcut || mode != hotkeyMonitor.currentTriggerMode else { return }
         hotkeyMonitor.reload(shortcut: shortcut, triggerMode: mode)
+    }
+
+    private func showWelcome() {
+        if welcomeWindowController == nil {
+            welcomeWindowController = WelcomeWindowController(
+                onOpenSettings: { [weak self] in self?.openSettings() },
+                onClose: { [weak self] in
+                    DispatchQueue.main.async { self?.welcomeWindowController = nil }
+                }
+            )
+        }
+        welcomeWindowController?.show(below: statusItemController.iconFrame)
     }
 
     private func openSettings(tab: Int = 0) {

@@ -25,8 +25,8 @@ TinyKoe is a tiny voice-input app for macOS that lives in your menu bar. Press y
 
 1. Download the latest `TinyKoe-x.y.z-arm64.dmg` from [Releases](https://github.com/missuo/tinykoe/releases/latest).
 2. Open it and drag **tinykoe.app** into **Applications**.
-3. Launch TinyKoe. A waveform icon appears in the menu bar.
-4. Grant the permissions it asks for (see [Permissions](#permissions)).
+3. Launch TinyKoe. A waveform icon appears in the menu bar, and a welcome window shows the shortcut.
+4. Grant Microphone and Accessibility from the welcome window (see [Permissions](#permissions)).
 
 TinyKoe is signed with a Developer ID and notarized by Apple, and it updates itself through [Sparkle](https://sparkle-project.org). Use **Check for Updates…** in the menu at any time.
 
