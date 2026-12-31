@@ -50,6 +50,26 @@ struct Shortcut: Codable, Equatable {
         return rawFlags & own != 0
     }
 
+    static func hasOtherModifier(excluding keyCode: UInt16, rawFlags: UInt64) -> Bool {
+        guard let ownGeneric = genericMask(for: keyCode) else {
+            return rawFlags & allModifierMask != 0
+        }
+        if rawFlags & (allModifierMask & ~ownGeneric) != 0 {
+            return true
+        }
+        if let (_, otherDevice) = deviceMasks(for: keyCode), rawFlags & ownGeneric != 0 {
+            return rawFlags & otherDevice != 0
+        }
+        return false
+    }
+
+    private static let allModifierMask: UInt64 =
+        CGEventFlags.maskControl.rawValue |
+        CGEventFlags.maskAlternate.rawValue |
+        CGEventFlags.maskCommand.rawValue |
+        CGEventFlags.maskShift.rawValue |
+        CGEventFlags.maskSecondaryFn.rawValue
+
     private static func genericMask(for keyCode: UInt16) -> UInt64? {
         switch Int(keyCode) {
         case kVK_Function: return CGEventFlags.maskSecondaryFn.rawValue
