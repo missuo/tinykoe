@@ -231,10 +231,10 @@ final class HotkeyMonitor {
             return
         }
         guard event.type == .flagsChanged else { return }
-        let code = event.keyCode
-        guard code == shortcut.keyCode else { return }
-        let down = Shortcut.isModifierDown(keyCode: code, rawFlags: UInt64(event.modifierFlags.rawValue))
-        handleModifierTransition(down: down)
+        let rawFlags = UInt64(event.modifierFlags.rawValue)
+        let down = Shortcut.isModifierDown(keyCode: shortcut.keyCode, rawFlags: rawFlags)
+        let otherModifierDown = Shortcut.hasOtherModifier(excluding: shortcut.keyCode, rawFlags: rawFlags)
+        handleModifierFlagsChanged(down: down, otherModifierDown: otherModifierDown)
     }
 
     // MARK: - Passive CGEventTap (recreated automatically once Accessibility is granted)
@@ -256,6 +256,8 @@ final class HotkeyMonitor {
                 self.stopNSEventMonitors()
                 self.startChordMonitors()
                 self.isKeyDown = false
+                self.otherKeyPressedDuringModifier = false
+                self.pressIsSecondTap = false
                 timer.invalidate()
                 self.axPollTimer = nil
             }
@@ -302,6 +304,8 @@ final class HotkeyMonitor {
         // Events were missed while disabled; a release may never have arrived.
         isKeyDown = false
         keyDownTime = nil
+        otherKeyPressedDuringModifier = false
+        pressIsSecondTap = false
         CGEvent.tapEnable(tap: tap, enable: true)
         if CGEvent.tapIsEnabled(tap: tap) {
             Log.input.info("CGEventTap re-enabled after being disabled by the system")
@@ -375,6 +379,8 @@ final class HotkeyMonitor {
             Log.input.info("CGEventTap disabled by the system (\(type == .tapDisabledByTimeout ? "timeout" : "secure input", privacy: .public))")
             isKeyDown = false
             keyDownTime = nil
+            otherKeyPressedDuringModifier = false
+            pressIsSecondTap = false
             if let tap = eventTap {
                 // Works for a timeout; during Secure Event Input the
                 // watchdog retries once it ends.
@@ -384,34 +390,47 @@ final class HotkeyMonitor {
         }
 
         guard type == .flagsChanged else { return }
-        let code = UInt16(event.getIntegerValueField(.keyboardEventKeycode))
-        guard code == shortcut.keyCode else { return }
-
-        let down = Shortcut.isModifierDown(keyCode: code, rawFlags: event.flags.rawValue)
-        handleModifierTransition(down: down)
+        let rawFlags = event.flags.rawValue
+        let down = Shortcut.isModifierDown(keyCode: shortcut.keyCode, rawFlags: rawFlags)
+        let otherModifierDown = Shortcut.hasOtherModifier(excluding: shortcut.keyCode, rawFlags: rawFlags)
+        handleModifierFlagsChanged(down: down, otherModifierDown: otherModifierDown)
     }
 
     private func handleOtherKeyDown(keyCode: UInt16) {
         guard keyCode != Self.globeKeyCode, keyCode != shortcut.keyCode else { return }
+        markChordUsed()
+    }
+
+    private func markChordUsed() {
         guard isKeyDown, !otherKeyPressedDuringModifier else { return }
         otherKeyPressedDuringModifier = true
+        lastTapTime = nil
+        pressIsSecondTap = false
         if triggerMode == .hold {
-            // The modifier is being used as part of a chord (e.g. ⌥A). Only a
+            // The modifier is being used as part of a chord (e.g. ⌥A or ⌃⌥←). Only a
             // session this press started — i.e. one still listening — is
             // discarded; a finishing dictation is left alone.
-            Log.input.debug("Other key pressed during modifier hold; discarding")
+            Log.input.debug("Chord detected during modifier hold; discarding")
             DispatchQueue.main.async { [weak self] in
                 self?.onDiscard?()
             }
         }
     }
 
-    private func handleModifierTransition(down: Bool) {
+    private func handleModifierFlagsChanged(down: Bool, otherModifierDown: Bool) {
         // Deduplicated across CGEventTap + NSEvent monitors via `isKeyDown`
         if down && !isKeyDown {
             isKeyDown = true
-            otherKeyPressedDuringModifier = false
-            handlePress()
+            if otherModifierDown {
+                otherKeyPressedDuringModifier = true
+                lastTapTime = nil
+                pressIsSecondTap = false
+            } else {
+                otherKeyPressedDuringModifier = false
+                handlePress()
+            }
+        } else if down && isKeyDown && otherModifierDown {
+            markChordUsed()
         } else if !down && isKeyDown {
             isKeyDown = false
             handleRelease()
